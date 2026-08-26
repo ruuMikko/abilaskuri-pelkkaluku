@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+    margin:0;
+    width:100vw;
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    overflow:hidden;
+    transition:background 1s ease;
+}
+
+#days{
+    font-family:Arial, sans-serif;
+    font-size:40vw;
+    font-weight:bold;
+    color:white;
+    text-shadow:
+        0 0 20px rgba(0,0,0,0.5),
+        0 0 40px rgba(0,0,0,0.3);
+}
+</style>
+</head>
+
+<body>
+
+<div id="days">0</div>
+
+<script>
+
+const endDate = new Date("2027-02-11");
+
+const holidays = [
+    ["2026-10-12","2026-10-16"],
+    ["2026-12-23","2027-01-07"]
+];
+
+const colors = [
+    "#1565C0",
+    "#00897B",
+    "#2E7D32",
+    "#EF6C00",
+    "#C62828",
+    "#6A1B9A",
+    "#283593",
+    "#0277BD",
+    "#00695C",
+    "#AD1457",
+    "#37474F",
+    "#512DA8"
+];
+
+function setDailyColor() {
+    const dayNumber =
+        Math.floor(Date.now() / 86400000);
+
+    const color =
+        colors[dayNumber % colors.length];
+
+    document.body.style.background =
+        `linear-gradient(135deg, ${color}, #111111)`;
+}
+
+function isHoliday(date){
+
+    for(const period of holidays){
+
+        const start = new Date(period[0]);
+        const end = new Date(period[1]);
+
+        if(date >= start && date <= end){
+            return true;
+        }
+    }
+
+    return false;
+}
+
+function countSchoolDays(start,end){
+
+    let count = 0;
+    let current = new Date(start);
+
+    current.setHours(0,0,0,0);
+    end.setHours(0,0,0,0);
+
+    while(current <= end){
+
+        const day = current.getDay();
+
+        if(
+            day !== 0 &&
+            day !== 6 &&
+            !isHoliday(current)
+        ){
+            count++;
+        }
+
+        current.setDate(current.getDate()+1);
+    }
+
+    return Math.max(0,count-1);
+}
+
+function updateCounter(){
+
+    const remaining =
+        countSchoolDays(
+            new Date(),
+            new Date(endDate)
+        );
+
+    document.getElementById("days")
+        .textContent = remaining;
+}
+
+setDailyColor();
+updateCounter();
+
+setInterval(updateCounter, 3600000);
+
+</script>
+
+</body>
+</html>
